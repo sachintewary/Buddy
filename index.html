@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Buddy — All-in-One AI Workspace</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Marked.js (Markdown) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Highlight.js (Code Syntax Highlighting) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Document Export Libraries: jsPDF, SheetJS (xlsx), PptxGenJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & THEMES
+       ============================================================ */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b0f19;
+      --bg-sidebar: #111827;
+      --bg-surface: #172033;
+      --bg-surface-hover: #1f2a40;
+      --bg-input: #141c2e;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --user-bubble: linear-gradient(135deg, #4f46e5, #6366f1);
+      --ai-bubble: #151e30;
+      --glass: rgba(17, 24, 39, 0.78);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f1f5f9;
+      --bg-input: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --user-bubble: linear-gradient(135deg, #4f46e5, #6366f1);
+      --ai-bubble: #ffffff;
+      --glass: rgba(255, 255, 255, 0.85);
+    }
+
+    [data-theme="midnight"] {
+      --bg-app: #070514;
+      --bg-sidebar: #0e0a24;
+      --bg-surface: #161036;
+      --bg-surface-hover: #1f174a;
+      --bg-input: #120d2c;
+      --border-subtle: rgba(167, 139, 250, 0.16);
+      --border-strong: rgba(167, 139, 250, 0.3);
+      --text-primary: #f5f3ff;
+      --text-secondary: #c4b5fd;
+      --text-muted: #7c6ca8;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-soft: rgba(139, 92, 246, 0.18);
+      --user-bubble: linear-gradient(135deg, #7c3aed, #a855f7);
+      --ai-bubble: #130e2e;
+      --glass: rgba(14, 10, 36, 0.82);
+    }
+
+    [data-theme="ocean"] {
+      --bg-app: #071318;
+      --bg-sidebar: #0b1d26;
+      --bg-surface: #102a36;
+      --bg-surface-hover: #163847;
+      --bg-input: #0e242e;
+      --border-subtle: rgba(56, 189, 248, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.3);
+      --text-primary: #f0f9ff;
+      --text-secondary: #93c5fd;
+      --text-muted: #5b8ca3;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-soft: rgba(6, 182, 212, 0.16);
+      --user-bubble: linear-gradient(135deg, #0284c7, #06b6d4);
+      --ai-bubble: #0d232d;
+      --glass: rgba(11, 29, 38, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      margin: 0;
+      overflow: hidden;
+      height: 100dvh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Utility Theme Classes */
+    .bg-app { background-color: var(--bg-app); }
+    .bg-sidebar { background-color: var(--bg-sidebar); }
+    .bg-surface { background-color: var(--bg-surface); }
+    .bg-surface-hover:hover { background-color: var(--bg-surface-hover); }
+    .bg-input { background-color: var(--bg-input); }
+    .bg-glass { background-color: var(--glass); backdrop-filter: blur(14px); }
+    .border-subtle { border-color: var(--border-subtle); }
+    .border-strong { border-color: var(--border-strong); }
+    .text-primary { color: var(--text-primary); }
+    .text-secondary { color: var(--text-secondary); }
+    .text-muted { color: var(--text-muted); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-bg:hover { background-color: var(--accent-hover); }
+    .accent-soft { background-color: var(--accent-soft); color: var(--accent); }
+    .user-bubble { background: var(--user-bubble); color: #ffffff; }
+    .ai-bubble { background-color: var(--ai-bubble); border: 1px solid var(--border-subtle); }
+
+    /* Markdown Typography Styling */
+    .prose-content {
+      line-height: 1.65;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+    .prose-content h1, .prose-content h2, .prose-content h3 {
+      font-weight: 700;
+      margin-top: 1.1em;
+      margin-bottom: 0.45em;
+      color: var(--text-primary);
+    }
+    .prose-content h1 { font-size: 1.35rem; }
+    .prose-content h2 { font-size: 1.18rem; }
+    .prose-content h3 { font-size: 1.05rem; }
+    .prose-content p { margin-bottom: 0.75em; }
+    .prose-content p:last-child { margin-bottom: 0; }
+    .prose-content ul, .prose-content ol {
+      margin: 0.5em 0 0.85em 1.25em;
+    }
+    .prose-content ul { list-style-type: disc; }
+    .prose-content ol { list-style-type: decimal; }
+    .prose-content li { margin-bottom: 0.3em; }
+    .prose-content strong { font-weight: 600; color: var(--text-primary); }
+    .prose-content blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 0.9rem;
+      margin: 0.8rem 0;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+    .prose-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.875rem;
+      overflow-x: auto;
+      display: block;
+    }
+    .prose-content th, .prose-content td {
+      border: 1px solid var(--border-strong);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    .prose-content th {
+      background-color: var(--accent-soft);
+      font-weight: 600;
+    }
+    .prose-content code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 0.15em 0.4em;
+      border-radius: 6px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+    .code-block-wrapper {
+      margin: 0.85rem 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #1e222a;
+    }
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.85rem;
+      background: #161920;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    .code-block-wrapper pre {
+      margin: 0;
+      padding: 0.9rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    /* Animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .voice-listening {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      animation: pulseRing 1.4s infinite;
+    }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-message {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Calculator Button Styles */
+    .calc-btn {
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+    .calc-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="flex h-dvh w-full overflow-hidden">
+
+  <!-- ============================================================
+       MOBILE SIDEBAR BACKDROP
+       ============================================================ -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- ============================================================
+       SIDEBAR NAVIGATION
+       ============================================================ -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-sidebar border-r border-subtle flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-250 ease-in-out shrink-0">
+    
+    <!-- Brand Header with Custom SVG Logo -->
+    <div class="p-4 border-b border-subtle flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Custom Modern SVG Logo for "Your Buddy" -->
+        <div class="w-10 h-10 rounded-xl shadow-lg flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 4C9.373 4 4 8.925 4 15C4 17.85 5.19 20.44 7.14 22.38L6 27.5L11.45 25.42C12.88 25.8 14.41 26 16 26C22.627 26 28 21.075 28 15C28 8.925 22.627 4 16 4Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 10L17.6 13.4L21 15L17.6 16.6L16 20L14.4 16.6L11 15L14.4 13.4L16 10Z" fill="white"/>
+            <circle cx="22.5" cy="9.5" r="1.5" fill="#67e8f9"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base tracking-tight text-primary leading-none">Your Buddy</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md accent-soft">AI Pro</span>
+          </div>
+          <p class="text-[11px] text-muted mt-0.5">All-in-One Workspace</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-secondary bg-surface-hover" aria-label="Close Sidebar">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="p-3">
+      <button onclick="createNewChat()" class="w-full py-2.5 px-4 rounded-xl accent-bg text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98]">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>New Chat</span>
+      </button>
+    </div>
+
+    <!-- AI Work Modes Selector -->
+    <div class="px-3 pb-2">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted px-2 mb-1.5">AI Work Modes</div>
+      <div id="modeList" class="grid grid-cols-2 gap-1.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- Chat History Section -->
+    <div class="flex-1 flex flex-col min-h-0 px-3 pt-2 border-t border-subtle">
+      <div class="flex items-center justify-between px-1 mb-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Chat History</span>
+        <span id="historyCount" class="text-[10px] text-muted">0 chats</span>
+      </div>
+      <!-- Search History -->
+      <div class="relative mb-2">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+        <input id="historySearch" type="text" placeholder="Search chats..." oninput="renderHistory()"
+          class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-input border border-subtle text-primary placeholder:text-muted focus:outline-none focus:border-indigo-500 transition-colors" />
+      </div>
+      <!-- History List -->
+      <div id="historyList" class="flex-1 overflow-y-auto space-y-1 pr-1 pb-2">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- Bottom Controls: Theme Switcher & Settings -->
+    <div class="p-3 border-t border-subtle space-y-2.5">
+      <div class="flex items-center justify-between bg-surface rounded-xl p-1 border border-subtle">
+        <button onclick="setTheme('dark')" data-theme-btn="dark" title="Dark Mode" class="theme-btn flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all">
+          <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="setTheme('light')" data-theme-btn="light" title="Light Mode" class="theme-btn flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all">
+          <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="setTheme('midnight')" data-theme-btn="midnight" title="Midnight Pro" class="theme-btn flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="setTheme('ocean')" data-theme-btn="ocean" title="Ocean Slate" class="theme-btn flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all">
+          <i data-lucide="waves" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <button onclick="openSettingsModal()" class="w-full py-2 px-3 rounded-xl bg-surface bg-surface-hover border border-subtle text-xs font-medium text-secondary flex items-center justify-between transition-colors">
+        <span class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Settings & Preferences</span>
+        </span>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-muted"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN WORKSPACE
+       ============================================================ -->
+  <main class="flex-1 flex flex-col min-w-0 h-dvh relative">
+
+    <!-- Top Navigation Header -->
+    <header class="h-14 px-3 sm:px-5 border-b border-subtle bg-glass flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-surface border border-subtle text-secondary" aria-label="Open Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div id="activeModeBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-subtle text-xs sm:text-sm font-semibold text-primary truncate">
+          <!-- Updated by JS -->
+        </div>
+      </div>
+
+      <!-- Header Action Tools -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="toggleCalculator()" class="px-2.5 py-1.5 rounded-xl bg-surface bg-surface-hover border border-subtle text-xs font-medium text-secondary flex items-center gap-1.5 transition-colors" title="Scientific Calculator">
+          <i data-lucide="calculator" class="w-4 h-4 text-indigo-400"></i>
+          <span class="hidden sm:inline">Calculator</span>
+        </button>
+        <div class="relative" id="exportDropdownWrapper">
+          <button onclick="toggleExportMenu()" class="px-2.5 py-1.5 rounded-xl bg-surface bg-surface-hover border border-subtle text-xs font-medium text-secondary flex items-center gap-1.5 transition-colors" title="Export Current Chat">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+            <span class="hidden sm:inline">Export Tools</span>
+          </button>
+          <!-- Export Dropdown Menu -->
+          <div id="exportMenu" class="hidden absolute right-0 mt-2 w-52 rounded-xl bg-surface border border-strong shadow-2xl p-1.5 z-50">
+            <div class="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Export Last Response</div>
+            <button onclick="exportLastResponse('pdf')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs text-primary bg-surface-hover flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-rose-400"></i> Download as PDF
+            </button>
+            <button onclick="exportLastResponse('doc')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs text-primary bg-surface-hover flex items-center gap-2">
+              <i data-lucide="file-type-2" class="w-4 h-4 text-blue-400"></i> Download as Word (.doc)
+            </button>
+            <button onclick="exportLastResponse('pptx')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs text-primary bg-surface-hover flex items-center gap-2">
+              <i data-lucide="presentation" class="w-4 h-4 text-amber-400"></i> Download as PowerPoint
+            </button>
+            <button onclick="exportLastResponse('xlsx')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs text-primary bg-surface-hover flex items-center gap-2">
+              <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i> Download as Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chat Viewport -->
+    <div id="chatContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 py-5 scroll-smooth">
+      <div id="chatInner" class="max-w-4xl mx-auto w-full">
+
+        <!-- Welcome Screen (Shown when chat is empty) -->
+        <div id="welcomeScreen" class="py-6 sm:py-10 flex flex-col items-center text-center">
+          <div class="w-16 h-16 rounded-2xl shadow-xl flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+            <svg width="38" height="38" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 4C9.373 4 4 8.925 4 15C4 17.85 5.19 20.44 7.14 22.38L6 27.5L11.45 25.42C12.88 25.8 14.41 26 16 26C22.627 26 28 21.075 28 15C28 8.925 22.627 4 16 4Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 10L17.6 13.4L21 15L17.6 16.6L16 20L14.4 16.6L11 15L14.4 13.4L16 10Z" fill="white"/>
+              <circle cx="22.5" cy="9.5" r="1.5" fill="#67e8f9"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">Hello! I'm Your Buddy.</h2>
+          <p class="text-sm sm:text-base text-secondary max-w-xl mt-2">
+            Your all-in-one AI assistant for chat, images, coding, math, voice commands, and instant PDF, Word, PowerPoint &amp; Excel creation.
+          </p>
+
+          <!-- Quick-Start Prompt Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full mt-7 text-left">
+            <button onclick="quickAction('docs', 'Create a professional executive PDF report on the Future of Renewable Energy in 2026 with key statistics, sections, and conclusion.')"
+              class="p-4 rounded-2xl bg-surface bg-surface-hover border border-subtle transition-all hover:-translate-y-0.5 shadow-sm group">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="p-2 rounded-xl bg-rose-500/15 text-rose-400"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+                <span class="font-semibold text-sm text-primary">Create a PDF Report</span>
+              </div>
+              <p class="text-xs text-muted">Generate a structured report ready for 1-click PDF &amp; Word download.</p>
+            </button>
+
+            <button onclick="quickAction('docs', 'Create a 5-slide PowerPoint presentation outline on AI Productivity Tools for Business with clear slide titles and bullet points.')"
+              class="p-4 rounded-2xl bg-surface bg-surface-hover border border-subtle transition-all hover:-translate-y-0.5 shadow-sm group">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="p-2 rounded-xl bg-amber-500/15 text-amber-400"><i data-lucide="presentation" class="w-4 h-4"></i></span>
+                <span class="font-semibold text-sm text-primary">Generate a PPT Deck</span>
+              </div>
+              <p class="text-xs text-muted">Build a multi-slide presentation and export directly to .pptx.</p>
+            </button>
+
+            <button onclick="quickAction('docs', 'Create a monthly personal budget spreadsheet table in Markdown with columns: Category, Planned ($), Actual ($), Difference ($), and Notes for 8 categories.')"
+              class="p-4 rounded-2xl bg-surface bg-surface-hover border border-subtle transition-all hover:-translate-y-0.5 shadow-sm group">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400"><i data-lucide="sheet" class="w-4 h-4"></i></span>
+                <span class="font-semibold text-sm text-primary">Excel Budget Sheet</span>
+              </div>
+              <p class="text-xs text-muted">Generate structured tables and download as a real .xlsx file.</p>
+            </button>
+
+            <button onclick="quickAction('image', 'A futuristic neon-lit cyberpunk coffee shop in the rain, ultra-detailed digital art, cinematic lighting')"
+              class="p-4 rounded-2xl bg-surface bg-surface-hover border border-subtle transition-all hover:-translate-y-0.5 shadow-sm group">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="p-2 rounded-xl bg-purple-500/15 text-purple-400"><i data-lucide="image" class="w-4 h-4"></i></span>
+                <span class="font-semibold text-sm text-primary">Generate an Image</span>
+              </div>
+              <p class="text-xs text-muted">Create stunning AI artwork with instant PNG download.</p>
+            </button>
+
+            <button onclick="quickAction('code', 'Write a clean, modern interactive HTML/CSS/JS Pomodoro Timer web component in a single HTML code block.')"
+              class="p-4 rounded-2xl bg-surface bg-surface-hover border border-subtle transition-all hover:-translate-y-0.5 shadow-sm group">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="p-2 rounded-xl bg-sky-500/15 text-sky-400"><i data-lucide="code-2" class="w-4 h-4"></i></span>
+                <span class="font-semibold text-sm text-primary">Code Studio &amp; Preview</span>
+              </div>
+              <p class="text-xs text-muted">Write code with syntax highlighting and live HTML preview.</p>
+            </button>
+
+            <button onclick="toggleCalculator(true)"
+              class="p-4 rounded-2xl bg-surface bg-surface-hover border border-subtle transition-all hover:-translate-y-0.5 shadow-sm group">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="p-2 rounded-xl bg-indigo-500/15 text-indigo-400"><i data-lucide="calculator" class="w-4 h-4"></i></span>
+                <span class="font-semibold text-sm text-primary">Open Calculator</span>
+              </div>
+              <p class="text-xs text-muted">Use the built-in scientific calculator or solve step-by-step math.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="messagesList" class="space-y-5 pb-8 hidden"></div>
+
+        <!-- Typing Indicator -->
+        <div id="typingIndicator" class="hidden animate-message mt-4">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-md" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+              <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+            </div>
+            <div class="ai-bubble rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span id="typingStatusText" class="text-xs text-muted ml-1.5">Your Buddy is thinking...</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PROMPT COMPOSER BAR
+         ============================================================ -->
+    <div class="px-3 sm:px-6 pb-3 sm:pb-5 pt-2 shrink-0 bg-app">
+      <div class="max-w-4xl mx-auto">
+        <!-- Attachment Preview Bar -->
+        <div id="attachmentPreview" class="hidden mb-2 flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-subtle text-xs">
+          <i data-lucide="paperclip" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+          <span id="attachmentName" class="text-primary font-medium truncate flex-1"></span>
+          <button onclick="clearAttachment()" class="p-1 rounded-lg hover:bg-rose-500/20 text-rose-400" title="Remove attachment">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Input Box -->
+        <div class="bg-input border border-strong rounded-2xl shadow-lg px-2 py-1.5 flex items-end gap-1.5 sm:gap-2 focus-within:border-indigo-500 transition-colors">
+          <!-- File Upload Button -->
+          <input type="file" id="fileInput" class="hidden" accept="image/*,.txt,.md,.js,.py,.html,.css,.json,.csv" onchange="handleFileSelect(event)" />
+          <button onclick="document.getElementById('fileInput').click()" class="p-2.5 rounded-xl text-secondary bg-surface-hover transition-colors shrink-0 mb-0.5" title="Attach image or code/text file">
+            <i data-lucide="paperclip" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Textarea -->
+          <textarea id="promptInput" rows="1" placeholder="Ask Your Buddy anything..."
+            oninput="autoResizeTextarea(this)"
+            onkeydown="handleInputKeydown(event)"
+            class="flex-1 bg-transparent text-primary placeholder:text-muted text-sm sm:text-base resize-none focus:outline-none py-2.5 px-1 min-h-[44px] max-h-36 leading-snug overflow-y-auto"></textarea>
+
+          <!-- Voice Command Mic Button -->
+          <button id="voiceBtn" onclick="toggleVoiceInput()" class="p-2.5 rounded-xl text-secondary bg-surface-hover transition-all shrink-0 mb-0.5" title="Voice Command (Click to speak)">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Send Button -->
+          <button id="sendBtn" onclick="handleSend()" class="p-2.5 rounded-xl accent-bg text-white shadow-md transition-all active:scale-95 shrink-0 mb-0.5 disabled:opacity-50 disabled:cursor-not-allowed" title="Send Message">
+            <i data-lucide="send" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between mt-1.5 px-1 text-[11px] text-muted">
+          <span class="truncate">Tip: Try voice commands like <em>"New chat"</em> or <em>"Open calculator"</em>.</span>
+          <span class="hidden sm:inline shrink-0 ml-2">Powered by Gemini AI</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       INTERACTIVE SCIENTIFIC CALCULATOR PANEL
+       ============================================================ -->
+  <div id="calculatorPanel" class="hidden fixed right-4 bottom-24 sm:right-6 sm:bottom-24 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-surface border border-strong shadow-2xl overflow-hidden animate-message">
+    <div class="px-4 py-3 bg-sidebar border-b border-subtle flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="calculator" class="w-4 h-4 text-indigo-400"></i>
+        <span class="font-semibold text-sm text-primary">Scientific Calculator</span>
+      </div>
+      <button onclick="toggleCalculator(false)" class="p-1 rounded-lg text-secondary bg-surface-hover">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="p-3.5">
+      <!-- Display -->
+      <div class="bg-input border border-subtle rounded-xl p-3 mb-3 text-right">
+        <div id="calcHistory" class="text-xs text-muted h-4 truncate font-mono"></div>
+        <div id="calcDisplay" class="text-2xl font-bold font-mono text-primary truncate mt-0.5">0</div>
+      </div>
+      <!-- Scientific Row -->
+      <div class="grid grid-cols-5 gap-1.5 mb-1.5 text-xs font-mono">
+        <button onclick="calcAppend('sin(')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">sin</button>
+        <button onclick="calcAppend('cos(')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">cos</button>
+        <button onclick="calcAppend('tan(')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">tan</button>
+        <button onclick="calcAppend('sqrt(')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">√</button>
+        <button onclick="calcAppend('^')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">x^y</button>
+        <button onclick="calcAppend('log(')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">log</button>
+        <button onclick="calcAppend('ln(')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">ln</button>
+        <button onclick="calcAppend('(')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">(</button>
+        <button onclick="calcAppend(')')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">)</button>
+        <button onclick="calcAppend('PI')" class="calc-btn py-2 rounded-lg bg-sidebar border border-subtle text-secondary hover:text-primary">π</button>
+      </div>
+      <!-- Main Keypad -->
+      <div class="grid grid-cols-4 gap-1.5 text-sm font-semibold">
+        <button onclick="calcClear()" class="calc-btn py-2.5 rounded-xl bg-rose-500/15 text-rose-400">AC</button>
+        <button onclick="calcBackspace()" class="calc-btn py-2.5 rounded-xl bg-sidebar border border-subtle text-secondary">⌫</button>
+        <button onclick="calcAppend('%')" class="calc-btn py-2.5 rounded-xl bg-sidebar border border-subtle text-secondary">%</button>
+        <button onclick="calcAppend('/')" class="calc-btn py-2.5 rounded-xl accent-soft font-bold">÷</button>
+
+        <button onclick="calcAppend('7')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">7</button>
+        <button onclick="calcAppend('8')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">8</button>
+        <button onclick="calcAppend('9')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">9</button>
+        <button onclick="calcAppend('*')" class="calc-btn py-2.5 rounded-xl accent-soft font-bold">×</button>
+
+        <button onclick="calcAppend('4')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">4</button>
+        <button onclick="calcAppend('5')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">5</button>
+        <button onclick="calcAppend('6')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">6</button>
+        <button onclick="calcAppend('-')" class="calc-btn py-2.5 rounded-xl accent-soft font-bold">−</button>
+
+        <button onclick="calcAppend('1')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">1</button>
+        <button onclick="calcAppend('2')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">2</button>
+        <button onclick="calcAppend('3')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">3</button>
+        <button onclick="calcAppend('+')" class="calc-btn py-2.5 rounded-xl accent-soft font-bold">+</button>
+
+        <button onclick="calcAppend('0')" class="calc-btn col-span-2 py-2.5 rounded-xl bg-input border border-subtle text-primary">0</button>
+        <button onclick="calcAppend('.')" class="calc-btn py-2.5 rounded-xl bg-input border border-subtle text-primary">.</button>
+        <button onclick="calcEvaluate()" class="calc-btn py-2.5 rounded-xl accent-bg text-white font-bold">=</button>
+      </div>
+      <button onclick="askAIForCalc()" class="w-full mt-2.5 py-2 rounded-xl bg-sidebar border border-subtle text-xs font-medium text-indigo-400 hover:bg-indigo-500/10 flex items-center justify-center gap-1.5 transition-colors">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Explain this calculation with AI</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SETTINGS MODAL
+       ============================================================ -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-strong shadow-2xl overflow-hidden animate-message">
+      <div class="px-5 py-4 bg-sidebar border-b border-subtle flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-indigo-400"></i>
+          <span class="font-bold text-base text-primary">Settings &amp; Preferences</span>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-secondary bg-surface-hover" aria-label="Close Settings">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <!-- Optional Custom Gemini API Key -->
+        <div class="pb-3 border-b border-subtle">
+          <label for="customApiKeyInput" class="block text-sm font-medium text-primary mb-1">Custom Gemini API Key <span class="text-xs text-muted font-normal">(Optional)</span></label>
+          <p class="text-xs text-muted mb-2">If your mobile preview blocks the built-in AI proxy, paste a free Gemini API key from <strong>aistudio.google.com</strong> to unlock full Cloud AI.</p>
+          <div class="flex gap-2">
+            <input id="customApiKeyInput" type="password" placeholder="AIzaSy... (optional)"
+              class="flex-1 px-3 py-2 rounded-xl bg-input border border-subtle text-xs text-primary placeholder:text-muted focus:outline-none focus:border-indigo-500" />
+            <button onclick="saveApiKeySetting()" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-semibold shrink-0">Save</button>
+          </div>
+        </div>
+
+        <!-- Auto Read Aloud -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium text-primary">Auto-Read AI Responses</div>
+            <div class="text-xs text-muted">Automatically speak AI replies using Text-to-Speech.</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="autoReadToggle" class="sr-only peer" onchange="saveSettings()" />
+            <div class="w-10 h-5 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+          </label>
+        </div>
+
+        <!-- Theme Selection -->
+        <div class="pt-2 border-t border-subtle">
+          <div class="text-sm font-medium text-primary mb-2">Workspace Theme</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setTheme('dark')" class="px-3 py-2 rounded-xl bg-input border border-subtle text-xs font-medium text-primary flex items-center gap-2 hover:border-indigo-500">
+              <span class="w-3 h-3 rounded-full bg-slate-900 border border-slate-500"></span> Dark Mode
+            </button>
+            <button onclick="setTheme('light')" class="px-3 py-2 rounded-xl bg-input border border-subtle text-xs font-medium text-primary flex items-center gap-2 hover:border-indigo-500">
+              <span class="w-3 h-3 rounded-full bg-slate-100 border border-slate-400"></span> Light Mode
+            </button>
+            <button onclick="setTheme('midnight')" class="px-3 py-2 rounded-xl bg-input border border-subtle text-xs font-medium text-primary flex items-center gap-2 hover:border-indigo-500">
+              <span class="w-3 h-3 rounded-full bg-violet-950 border border-violet-400"></span> Midnight Pro
+            </button>
+            <button onclick="setTheme('ocean')" class="px-3 py-2 rounded-xl bg-input border border-subtle text-xs font-medium text-primary flex items-center gap-2 hover:border-indigo-500">
+              <span class="w-3 h-3 rounded-full bg-cyan-950 border border-cyan-400"></span> Ocean Slate
+            </button>
+          </div>
+        </div>
+
+        <!-- Danger Zone: Clear History -->
+        <div class="pt-3 border-t border-subtle">
+          <div class="text-sm font-medium text-rose-400 mb-1">Clear All Chat History</div>
+          <p class="text-xs text-muted mb-3">Permanently delete all saved conversations from this browser.</p>
+          <div id="clearConfirmBox" class="hidden flex items-center gap-2">
+            <button onclick="confirmClearAllHistory()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Yes, Delete Everything</button>
+            <button onclick="document.getElementById('clearConfirmBox').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-input border border-subtle text-xs text-secondary">Cancel</button>
+          </div>
+          <button id="clearHistoryBtn" onclick="document.getElementById('clearConfirmBox').classList.remove('hidden')" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold transition-colors">
+            Clear All Conversations
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       LIVE HTML PREVIEW MODAL (FOR CODE STUDIO)
+       ============================================================ -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-5xl h-[85vh] rounded-2xl bg-surface border border-strong shadow-2xl flex flex-col overflow-hidden animate-message">
+      <div class="px-4 py-3 bg-sidebar border-b border-subtle flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="play-circle" class="w-5 h-5 text-emerald-400"></i>
+          <span class="font-semibold text-sm text-primary">Live Code Preview</span>
+        </div>
+        <button onclick="closePreviewModal()" class="p-1.5 rounded-lg text-secondary bg-surface-hover">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <iframe id="previewIframe" class="flex-1 w-full bg-white" sandbox="allow-scripts allow-modals"></iframe>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOAST NOTIFICATION CONTAINER
+       ============================================================ -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ============================================================
+       APPLICATION LOGIC (JAVASCRIPT)
+       ============================================================ -->
+  <script>
+    /* ============================================================
+       1. CONFIGURATION & STATE
+       ============================================================ */
+    const apiKey = ""; // Built-in runtime key (automatically provided in preview)
+    const TEXT_MODELS = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.0-flash"];
+    const IMAGE_MODELS = ["gemini-3.1-flash-image", "gemini-3.1-flash-lite-image"];
+
+    const MODES = [
+      {
+        id: "general",
+        name: "General",
+        fullName: "General Assistant",
+        icon: "sparkles",
+        color: "text-indigo-400",
+        placeholder: "Ask Your Buddy anything...",
+        systemPrompt: "You are 'Your Buddy', a helpful, intelligent, and friendly all-in-one AI assistant. Provide clear, well-structured, accurate Markdown responses."
+      },
+      {
+        id: "image",
+        name: "Image AI",
+        fullName: "Image Creator",
+        icon: "image",
+        color: "text-purple-400",
+        placeholder: "Describe the image you want to create...",
+        systemPrompt: "Generate high-quality images based on the user's description."
+      },
+      {
+        id: "code",
+        name: "Code Studio",
+        fullName: "Code Studio",
+        icon: "code-2",
+        color: "text-sky-400",
+        placeholder: "Describe the code, bug, or web app you want to build...",
+        systemPrompt: "You are an expert senior software engineer in 'Your Buddy Code Studio'. Write clean, well-commented, production-ready code inside properly labeled Markdown code blocks (e.g., ```html, ```python, ```javascript)."
+      },
+      {
+        id: "math",
+        name: "Math & Calc",
+        fullName: "Math & Calculator",
+        icon: "calculator",
+        color: "text-emerald-400",
+        placeholder: "Enter a math problem, equation, or calculation...",
+        systemPrompt: "You are an expert mathematician and tutor. Solve problems step-by-step clearly, showing formulas, intermediate steps, and the final bolded answer."
+      },
+      {
+        id: "docs",
+        name: "Doc Studio",
+        fullName: "Document Studio (PDF/Word/PPT/Excel)",
+        icon: "file-text",
+        color: "text-amber-400",
+        placeholder: "Describe the PDF report, Word doc, PPT slides, or Excel table to create...",
+        systemPrompt: "You are 'Your Buddy Document Studio'. Format outputs cleanly so they export beautifully to PDF, Word, PowerPoint, and Excel. For presentations, use '## Slide X: Title' headings with concise bullet points. For spreadsheets/budgets/data, use clean Markdown tables. For reports/documents, use clear headings (#, ##) and well-written paragraphs."
+      },
+      {
+        id: "writer",
+        name: "Writer Pro",
+        fullName: "Writer & Pro",
+        icon: "pen-tool",
+        color: "text-rose-400",
+        placeholder: "Draft an email, summary, blog post, or story...",
+        systemPrompt: "You are a world-class professional writer and editor. Craft compelling, polished, and engaging content tailored to the user's tone and audience."
+      }
+    ];
+
+    let state = {
+      chats: [],
+      activeChatId: null,
+      activeMode: "general",
+      theme: "dark",
+      autoRead: false,
+      customApiKey: "",
+      isGenerating: false,
+      attachment: null, // { name, type, isImage, data }
+      isListening: false,
+      recognition: null
+    };
+
+    /* ============================================================
+       2. INITIALIZATION
+       ============================================================ */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      applyTheme(state.theme);
+      renderModes();
+      renderHistory();
+      renderActiveChat();
+      updateModeBadge();
+      initSpeechRecognition();
+      lucide.createIcons();
+    });
+
+    function loadState() {
+      try {
+        const savedChats = localStorage.getItem("yourbuddy_chats");
+        if (savedChats) state.chats = JSON.parse(savedChats);
+        const savedSettings = localStorage.getItem("yourbuddy_settings");
+        if (savedSettings) {
+          const parsed = JSON.parse(savedSettings);
+          state.theme = parsed.theme || "dark";
+          state.autoRead = !!parsed.autoRead;
+          state.customApiKey = parsed.customApiKey || "";
+          document.getElementById("autoReadToggle").checked = state.autoRead;
+          const keyInput = document.getElementById("customApiKeyInput");
+          if (keyInput) keyInput.value = state.customApiKey;
+        }
+        if (state.chats.length > 0) {
+          state.activeChatId = state.chats[0].id;
+          state.activeMode = state.chats[0].mode || "general";
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+      }
+    }
+
+    function saveChats() {
+      try {
+        localStorage.setItem("yourbuddy_chats", JSON.stringify(state.chats));
+      } catch (e) {
+        showToast("Storage full — some older images may not persist.", "warning");
+      }
+    }
+
+    function saveSettings() {
+      state.autoRead = document.getElementById("autoReadToggle").checked;
+      localStorage.setItem("yourbuddy_settings", JSON.stringify({
+        theme: state.theme,
+        autoRead: state.autoRead,
+        customApiKey: state.customApiKey
+      }));
+    }
+
+    function saveApiKeySetting() {
+      const val = (document.getElementById("customApiKeyInput").value || "").trim();
+      state.customApiKey = val;
+      saveSettings();
+      showToast(val ? "Custom API key saved!" : "Reverted to built-in environment key.", "success");
+    }
+
+    function getActiveApiKey() {
+      return state.customApiKey ? state.customApiKey : apiKey;
+    }
+
+    /* ============================================================
+       3. THEME & UI HELPERS
+       ============================================================ */
+    function setTheme(themeName) {
+      state.theme = themeName;
+      applyTheme(themeName);
+      saveSettings();
+      showToast(`Switched to ${themeName.charAt(0).toUpperCase() + themeName.slice(1)} theme`, "info");
+    }
+
+    function applyTheme(themeName) {
+      document.documentElement.setAttribute("data-theme", themeName);
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        if (btn.dataset.themeBtn === themeName) {
+          btn.classList.add("accent-soft", "font-bold");
+          btn.classList.remove("text-muted");
+        } else {
+          btn.classList.remove("accent-soft", "font-bold");
+          btn.classList.add("text-muted");
+        }
+      });
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      if (open) {
+        sidebar.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        info: "border-indigo-500/40 text-indigo-300",
+        success: "border-emerald-500/40 text-emerald-300",
+        warning: "border-amber-500/40 text-amber-300",
+        error: "border-rose-500/40 text-rose-300"
+      };
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl bg-surface border ${colors[type] || colors.info} shadow-xl text-xs font-medium flex items-center gap-2 animate-message`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.max(44, Math.min(el.scrollHeight, 144)) + "px";
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    }
+
+    function toggleExportMenu() {
+      document.getElementById("exportMenu").classList.toggle("hidden");
+    }
+
+    // Close export dropdown on outside click
+    document.addEventListener("click", (e) => {
+      const wrapper = document.getElementById("exportDropdownWrapper");
+      if (wrapper && !wrapper.contains(e.target)) {
+        document.getElementById("exportMenu").classList.add("hidden");
+      }
+    });
+
+    function openSettingsModal() {
+      document.getElementById("clearConfirmBox").classList.add("hidden");
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.add("hidden");
+    }
+    function confirmClearAllHistory() {
+      state.chats = [];
+      state.activeChatId = null;
+      saveChats();
+      renderHistory();
+      renderActiveChat();
+      closeSettingsModal();
+      showToast("All chat history cleared.", "success");
+    }
+
+    /* ============================================================
+       4. MODES & CHAT HISTORY MANAGEMENT
+       ============================================================ */
+    function renderModes() {
+      const container = document.getElementById("modeList");
+      container.innerHTML = MODES.map(m => {
+        const active = state.activeMode === m.id;
+        return `
+          <button onclick="selectMode('${m.id}')" class="px-2.5 py-2 rounded-xl border text-left flex items-center gap-2 transition-all ${
+            active
+              ? "accent-soft border-indigo-500/40 font-semibold shadow-xs"
+              : "bg-surface border-subtle text-secondary bg-surface-hover"
+          }">
+            <i data-lucide="${m.icon}" class="w-3.5 h-3.5 ${m.color} shrink-0"></i>
+            <span class="text-xs truncate">${m.name}</span>
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function selectMode(modeId) {
+      state.activeMode = modeId;
+      const chat = getActiveChat();
+      if (chat) {
+        chat.mode = modeId;
+        saveChats();
+      }
+      renderModes();
+      updateModeBadge();
+      const modeObj = MODES.find(m => m.id === modeId);
+      document.getElementById("promptInput").placeholder = modeObj.placeholder;
+      if (modeId === "math") {
+        toggleCalculator(true);
+      }
+      toggleSidebar(false);
+    }
+
+    function updateModeBadge() {
+      const modeObj = MODES.find(m => m.id === state.activeMode) || MODES[0];
+      const badge = document.getElementById("activeModeBadge");
+      badge.innerHTML = `
+        <i data-lucide="${modeObj.icon}" class="w-4 h-4 ${modeObj.color} shrink-0"></i>
+        <span class="truncate">${modeObj.fullName}</span>
+      `;
+      lucide.createIcons();
+    }
+
+    function getActiveChat() {
+      return state.chats.find(c => c.id === state.activeChatId) || null;
+    }
+
+    function createNewChat(modeOverride = null) {
+      if (modeOverride) state.activeMode = modeOverride;
+      const newChat = {
+        id: "chat_" + Date.now(),
+        title: "New Conversation",
+        mode: state.activeMode,
+        updatedAt: Date.now(),
+        messages: []
+      };
+      state.chats.unshift(newChat);
+      state.activeChatId = newChat.id;
+      saveChats();
+      renderModes();
+      updateModeBadge();
+      renderHistory();
+      renderActiveChat();
+      toggleSidebar(false);
+      document.getElementById("promptInput").focus();
+    }
+
+    function selectChat(chatId) {
+      state.activeChatId = chatId;
+      const chat = getActiveChat();
+      if (chat) {
+        state.activeMode = chat.mode || "general";
+      }
+      renderModes();
+      updateModeBadge();
+      renderHistory();
+      renderActiveChat();
+      toggleSidebar(false);
+    }
+
+    function deleteChat(event, chatId) {
+      event.stopPropagation();
+      state.chats = state.chats.filter(c => c.id !== chatId);
+      if (state.activeChatId === chatId) {
+        state.activeChatId = state.chats.length > 0 ? state.chats[0].id : null;
+      }
+      saveChats();
+      renderHistory();
+      renderActiveChat();
+      showToast("Conversation deleted.", "info");
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const query = (document.getElementById("historySearch").value || "").toLowerCase();
+      const filtered = state.chats.filter(c => c.title.toLowerCase().includes(query));
+      document.getElementById("historyCount").textContent = `${state.chats.length} chat${state.chats.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-muted">No conversations yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const isActive = c.id === state.activeChatId;
+        const modeObj = MODES.find(m => m.id === c.mode) || MODES[0];
+        const timeStr = new Date(c.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        return `
+          <div onclick="selectChat('${c.id}')" class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer transition-colors ${
+            isActive ? "bg-surface border border-strong text-primary" : "text-secondary bg-surface-hover border border-transparent"
+          }">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <i data-lucide="${modeObj.icon}" class="w-3.5 h-3.5 ${modeObj.color} shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium truncate">${escapeHtml(c.title)}</div>
+                <div class="text-[10px] text-muted">${timeStr}</div>
+              </div>
+            </div>
+            <button onclick="deleteChat(event, '${c.id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-rose-500/20 text-rose-400 transition-opacity" title="Delete chat">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function quickAction(modeId, promptText) {
+      selectMode(modeId);
+      const input = document.getElementById("promptInput");
+      input.value = promptText;
+      autoResizeTextarea(input);
+      handleSend();
+    }
+
+    /* ============================================================
+       5. RENDERING MESSAGES & MARKDOWN
+       ============================================================ */
+    function renderActiveChat() {
+      const chat = getActiveChat();
+      const welcome = document.getElementById("welcomeScreen");
+      const list = document.getElementById("messagesList");
+
+      if (!chat || chat.messages.length === 0) {
+        welcome.classList.remove("hidden");
+        list.classList.add("hidden");
+        list.innerHTML = "";
+        return;
+      }
+
+      welcome.classList.add("hidden");
+      list.classList.remove("hidden");
+      list.innerHTML = chat.messages.map((msg, idx) => buildMessageHTML(msg, idx)).join("");
+      enhanceCodeBlocks(list);
+      lucide.createIcons();
+      scrollToBottom();
+    }
+
+    function buildMessageHTML(msg, idx) {
+      if (msg.role === "user") {
+        const attachHtml = msg.attachmentName
+          ? `<div class="mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 text-xs"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i><span>${escapeHtml(msg.attachmentName)}</span></div>`
+          : "";
+        const imgHtml = msg.attachmentImage
+          ? `<img src="${msg.attachmentImage}" class="max-h-48 rounded-xl mb-2 border border-white/20" alt="Uploaded attachment" />`
+          : "";
+        return `
+          <div class="flex justify-end animate-message">
+            <div class="max-w-[85%] sm:max-w-[75%] user-bubble rounded-2xl rounded-tr-sm px-4 py-3 shadow-md">
+              ${attachHtml}
+              ${imgHtml}
+              <div class="text-sm sm:text-[0.95rem] whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.text)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        // AI Message
+        const renderedContent = msg.imageUrl
+          ? `
+            <div class="space-y-2.5">
+              ${msg.text ? `<div class="prose-content">${marked.parse(msg.text)}</div>` : ""}
+              <div class="relative inline-block rounded-xl overflow-hidden border border-strong shadow-lg">
+                <img src="${msg.imageUrl}" alt="AI Generated Image" class="max-w-full max-h-[420px] object-contain block" />
+              </div>
+              <div>
+                <button onclick="downloadImage('${msg.imageUrl}', 'your-buddy-image-${idx}.png')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-semibold shadow-sm">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PNG
+                </button>
+              </div>
+            </div>
+          `
+          : `<div class="prose-content">${marked.parse(msg.text || "")}</div>`;
+
+        return `
+          <div class="flex items-start gap-3 animate-message">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-md mt-0.5" style="background: linear-gradient(135deg, #4f46e5, #06b6d4);">
+              <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="ai-bubble rounded-2xl rounded-tl-sm px-4 py-3.5 shadow-sm">
+                ${renderedContent}
+              </div>
+              <!-- Action Toolbar -->
+              <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-2 px-0.5">
+                <button onclick="speakMessage(${idx})" class="px-2 py-1 rounded-lg text-[11px] text-muted hover:text-primary bg-surface-hover flex items-center gap-1 transition-colors" title="Read Aloud">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Listen</span>
+                </button>
+                <button onclick="copyMessageText(${idx})" class="px-2 py-1 rounded-lg text-[11px] text-muted hover:text-primary bg-surface-hover flex items-center gap-1 transition-colors" title="Copy Text">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span>
+                </button>
+                ${!msg.imageUrl ? `
+                  <span class="hidden sm:inline text-muted opacity-40 text-xs mx-0.5">|</span>
+                  <button onclick="exportMessage(${idx}, 'pdf')" class="px-2 py-1 rounded-lg text-[11px] text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 flex items-center gap-1 transition-colors">
+                    <i data-lucide="file-text" class="w-3 h-3"></i><span>PDF</span>
+                  </button>
+                  <button onclick="exportMessage(${idx}, 'doc')" class="px-2 py-1 rounded-lg text-[11px] text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 flex items-center gap-1 transition-colors">
+                    <i data-lucide="file-type-2" class="w-3 h-3"></i><span>Word</span>
+                  </button>
+                  <button onclick="exportMessage(${idx}, 'pptx')" class="px-2 py-1 rounded-lg text-[11px] text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 flex items-center gap-1 transition-colors">
+                    <i data-lucide="presentation" class="w-3 h-3"></i><span>PPT</span>
+                  </button>
+                  <button onclick="exportMessage(${idx}, 'xlsx')" class="px-2 py-1 rounded-lg text-[11px] text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 flex items-center gap-1 transition-colors">
+                    <i data-lucide="sheet" class="w-3 h-3"></i><span>Excel</span>
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function enhanceCodeBlocks(container) {
+      container.querySelectorAll("pre code").forEach((block) => {
+        hljs.highlightElement(block);
+        const pre = block.parentElement;
+        if (pre.parentElement.classList.contains("code-block-wrapper")) return;
+
+        const langMatch = block.className.match(/language-([a-zA-Z0-9]+)/);
+        const lang = langMatch ? langMatch[1] : "code";
+        const rawCode = block.textContent;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-block-wrapper";
+
+        const header = document.createElement("div");
+        header.className = "code-block-header";
+        header.innerHTML = `
+          <span class="uppercase font-semibold tracking-wider text-[10px]">${escapeHtml(lang)}</span>
+          <div class="flex items-center gap-2">
+            ${(lang === "html" || lang === "svg") ? `
+              <button class="preview-code-btn px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-sans font-medium flex items-center gap-1">
+                Live Preview
+              </button>
+            ` : ""}
+            <button class="copy-code-btn px-2 py-0.5 rounded bg-white/10 text-slate-200 hover:bg-white/20 text-[11px] font-sans font-medium">
+              Copy Code
+            </button>
+          </div>
+        `;
+
+        header.querySelector(".copy-code-btn").addEventListener("click", (e) => {
+          copyToClipboard(rawCode);
+          e.target.textContent = "Copied!";
+          setTimeout(() => e.target.textContent = "Copy Code", 1800);
+        });
+
+        const previewBtn = header.querySelector(".preview-code-btn");
+        if (previewBtn) {
+          previewBtn.addEventListener("click", () => openPreviewModal(rawCode));
+        }
+
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+      });
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById("chatContainer");
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function openPreviewModal(htmlCode) {
+      document.getElementById("previewIframe").srcdoc = htmlCode;
+      document.getElementById("previewModal").classList.remove("hidden");
+    }
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.add("hidden");
+      document.getElementById("previewIframe").srcdoc = "";
+    }
+
+    /* ============================================================
+       6. FILE ATTACHMENT HANDLING
+       ============================================================ */
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const isImage = file.type.startsWith("image/");
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        state.attachment = {
+          name: file.name,
+          mimeType: file.type || "text/plain",
+          isImage: isImage,
+          data: e.target.result // dataURL for image, text for text files
+        };
+        document.getElementById("attachmentName").textContent = file.name;
+        document.getElementById("attachmentPreview").classList.remove("hidden");
+      };
+
+      if (isImage) {
+        reader.readAsDataURL(file);
+      } else {
+        reader.readAsText(file);
+      }
+      event.target.value = "";
+    }
+
+    function clearAttachment() {
+      state.attachment = null;
+      document.getElementById("attachmentPreview").classList.add("hidden");
+    }
+
+    /* ============================================================
+       7. GEMINI API INTEGRATION (TEXT, VISION & IMAGE GEN)
+       ============================================================ */
+    async function fetchWithBackoff(url, payload, retries = 3) {
+      let delay = 1000;
+      for (let i = 0; i < retries; i++) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) return await res.json();
+          const errData = await res.json().catch(() => ({}));
+          const errMsg = errData?.error?.message || `API Error (${res.status})`;
+          if (res.status === 429 || res.status >= 500) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          const err = new Error(errMsg);
+          err.status = res.status;
+          throw err;
+        } catch (err) {
+          if (err.status && err.status < 500 && err.status !== 429) throw err;
+          if (i === retries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function shouldGenerateImage(promptText) {
+      if (state.activeMode === "image") return true;
+      const lower = promptText.toLowerCase();
+      return /^(generate|create|draw|make|paint|render)\s+(an?\s+)?(image|picture|photo|illustration|logo|artwork|drawing|wallpaper)\b/.test(lower);
+    }
+
+    async function handleSend() {
+      if (state.isGenerating) return;
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text && !state.attachment) return;
+
+      // Ensure active chat exists
+      if (!getActiveChat()) {
+        createNewChat();
+      }
+      const chat = getActiveChat();
+
+      // Set chat title on first message
+      if (chat.messages.length === 0) {
+        chat.title = (text || state.attachment?.name || "New Chat").slice(0, 42);
+      }
+
+      const currentAttachment = state.attachment;
+      const userMsg = {
+        role: "user",
+        text: text || `Analyze attached file: ${currentAttachment.name}`,
+        attachmentName: currentAttachment ? currentAttachment.name : null,
+        attachmentImage: currentAttachment && currentAttachment.isImage ? currentAttachment.data : null
+      };
+
+      chat.messages.push(userMsg);
+      chat.updatedAt = Date.now();
+      saveChats();
+
+      // Clear input & attachment
+      input.value = "";
+      input.style.height = "auto";
+      clearAttachment();
+      renderHistory();
+      renderActiveChat();
+
+      // Show typing indicator
+      state.isGenerating = true;
+      document.getElementById("sendBtn").disabled = true;
+      const typingEl = document.getElementById("typingIndicator");
+      const statusText = document.getElementById("typingStatusText");
+      const isImageReq = shouldGenerateImage(userMsg.text);
+      statusText.textContent = isImageReq ? "Your Buddy is creating your image..." : "Your Buddy is thinking...";
+      typingEl.classList.remove("hidden");
+      scrollToBottom();
+
+      try {
+        if (isImageReq) {
+          const imgResult = await callGeminiImage(userMsg.text);
+          chat.messages.push({
+            role: "model",
+            text: imgResult.caption || `Here is your generated image for: *"${userMsg.text}"*`,
+            imageUrl: imgResult.imageUrl
+          });
+        } else {
+          const aiText = await callGeminiText(chat, currentAttachment);
+          chat.messages.push({
+            role: "model",
+            text: aiText
+          });
+          if (state.autoRead) {
+            speakText(aiText);
+          }
+        }
+      } catch (err) {
+        const isPermissionOrAuthErr =
+          err.status === 401 ||
+          err.status === 403 ||
+          /permission|api key|unauthorized|forbidden|failed to fetch/i.test(err.message || "");
+
+        if (isPermissionOrAuthErr) {
+          if (isImageReq) {
+            const localImg = generateLocalFallbackImage(userMsg.text);
+            chat.messages.push({
+              role: "model",
+              text: localImg.caption,
+              imageUrl: localImg.imageUrl
+            });
+          } else {
+            const localReply = generateLocalFallbackResponse(userMsg.text, state.activeMode, currentAttachment);
+            chat.messages.push({
+              role: "model",
+              text: localReply
+            });
+            if (state.autoRead) {
+              speakText(localReply);
+            }
+          }
+          showToast("Running in Local Buddy Mode (add a Gemini API key in Settings for Cloud AI).", "info");
+        } else {
+          chat.messages.push({
+            role: "model",
+            text: `⚠️ **Oops! Something went wrong:** ${err.message || "Unable to reach AI service. Please try again."}`
+          });
+        }
+      } finally {
+        state.isGenerating = false;
+        document.getElementById("sendBtn").disabled = false;
+        typingEl.classList.add("hidden");
+        chat.updatedAt = Date.now();
+        saveChats();
+        renderActiveChat();
+      }
+    }
+
+    async function callGeminiText(chat, currentAttachment) {
+      const modeObj = MODES.find(m => m.id === state.activeMode) || MODES[0];
+      const activeKey = getActiveApiKey();
+
+      // Build conversation history (last 12 messages)
+      const recent = chat.messages.slice(-12);
+      const contents = recent.map((m, idx) => {
+        const isLast = idx === recent.length - 1;
+        const parts = [];
+        let msgText = m.text || "";
+
+        if (isLast && currentAttachment && !currentAttachment.isImage) {
+          msgText += `\n\n--- Attached File (${currentAttachment.name}) ---\n${currentAttachment.data.slice(0, 15000)}`;
+        }
+        parts.push({ text: msgText });
+
+        if (isLast && currentAttachment && currentAttachment.isImage) {
+          const base64 = currentAttachment.data.split(",")[1];
+          parts.push({
+            inlineData: {
+              mimeType: currentAttachment.mimeType,
+              data: base64
+            }
+          });
+        }
+        return {
+          role: m.role === "user" ? "user" : "model",
+          parts
+        };
+      });
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{ text: modeObj.systemPrompt }]
+        }
+      };
+
+      let lastError = null;
+      for (const model of TEXT_MODELS) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
+          const data = await fetchWithBackoff(url, payload);
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+        } catch (err) {
+          lastError = err;
+          // If permission denied or model not found, try the next fallback model
+          if (err.status === 403 || err.status === 404 || /permission|not found/i.test(err.message)) {
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastError || new Error("Unable to reach Gemini service. Please check your API key in Settings.");
+    }
+
+    async function callGeminiImage(promptText) {
+      const activeKey = getActiveApiKey();
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [{ text: promptText }]
+        }],
+        generationConfig: {
+          responseModalities: ["TEXT", "IMAGE"]
+        }
+      };
+
+      let lastError = null;
+      for (const model of IMAGE_MODELS) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
+          const data = await fetchWithBackoff(url, payload);
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const imgPart = parts.find(p => p.inlineData);
+          const textPart = parts.find(p => p.text);
+
+          if (imgPart) {
+            const mime = imgPart.inlineData.mimeType || "image/png";
+            return {
+              imageUrl: `data:${mime};base64,${imgPart.inlineData.data}`,
+              caption: textPart?.text || ""
+            };
+          }
+        } catch (err) {
+          lastError = err;
+          if (err.status === 403 || err.status === 404 || /permission|not found/i.test(err.message)) {
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastError || new Error("Could not generate an image. Please check your API key in Settings.");
+    }
+
+    /* ============================================================
+       7B. BUILT-IN LOCAL BUDDY ENGINE (AUTOMATIC FALLBACK)
+       Ensures full usability even when the preview sandbox restricts
+       external Gemini API calls.
+       ============================================================ */
+    function generateLocalFallbackResponse(prompt, mode, attachment) {
+      const text = (prompt || "").trim();
+      const lower = text.toLowerCase();
+      const footer = `\n\n---\n*💡 Tip: Your preview environment currently restricts cloud AI access, so **Your Buddy** answered using its built-in **Local Engine**. All tools (PDF, Word, PPT, Excel, Calculator, Voice & Live Preview) work 100% locally. To enable full Cloud Gemini AI, open **Settings** and paste a free Gemini API key.*`;
+
+      // 1. Attachment analysis
+      if (attachment) {
+        if (attachment.isImage) {
+          return `### Image Received: \`${attachment.name}\`\n\nI've attached your image to the conversation. To run full AI vision analysis on this image, please add a free Gemini API key in **Settings** and resend your prompt.${footer}`;
+        }
+        const previewSnippet = (attachment.data || "").slice(0, 400);
+        const lineCount = (attachment.data || "").split("\n").length;
+        return `### File Analyzed: \`${attachment.name}\`\n\n- **Lines:** ${lineCount}\n- **Characters:** ${(attachment.data || "").length}\n\n**Preview:**\n\`\`\`\n${previewSnippet}${(attachment.data || "").length > 400 ? "\n..." : ""}\n\`\`\`${footer}`;
+      }
+
+      // 2. Direct Math Evaluation (works in any mode)
+      const mathCandidate = text
+        .replace(/^(what is|calculate|compute|solve|evaluate)\s+/i, "")
+        .replace(/\?$/, "")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .trim();
+
+      if (/^[0-9+\-*/().^\s%]+$/.test(mathCandidate) && /[0-9]/.test(mathCandidate) && /[+\-*/^%]/.test(mathCandidate)) {
+        try {
+          const jsExpr = mathCandidate.replace(/\^/g, "**");
+          const result = Function(`"use strict"; return (${jsExpr})`)();
+          if (Number.isFinite(result)) {
+            const formatted = parseFloat(result.toFixed(10)).toString();
+            return `### Calculation Result\n\n- **Expression:** \`${mathCandidate}\`\n- **Answer:** **${formatted}**\n\nYou can also click the **Calculator** icon in the top bar for scientific functions (sin, cos, tan, log, √).${footer}`;
+          }
+        } catch (e) {
+          // fall through to mode handlers
+        }
+      }
+
+      // 3. Greetings & Capabilities
+      if (/^(hi|hello|hey|yo|good morning|good afternoon|good evening|hii+)\b/.test(lower)) {
+        return `### Hey there! I'm **Your Buddy** 👋\n\nGreat to meet you! Here is everything you can do right now:\n\n- **📄 Create Documents:** Ask for a *report*, *PowerPoint slides*, or *Excel budget table* — then click **PDF, Word, PPT, or Excel** below my message to download!\n- **🧮 Math & Calculator:** Type any calculation (like \`250 * 18 + 420\`) or open the **Scientific Calculator**.\n- **💻 Code Studio:** Ask for an *HTML app* or *timer* and test it right away with **Live Preview**.\n- **🎨 Image Creator:** Switch to **Image AI** or say *"Draw a cyberpunk city"* to generate downloadable PNG art.\n- **🎙️ Voice Commands:** Tap the mic and say *"Open calculator"*, *"Switch to light mode"*, or *"New chat"*.${footer}`;
+      }
+
+      // 4. PowerPoint / Presentation Builder
+      if (lower.includes("ppt") || lower.includes("powerpoint") || lower.includes("presentation") || lower.includes("slide")) {
+        const topic = text.replace(/create|generate|make|a|an|5-slide|powerpoint|presentation|ppt|outline|deck|on|about/gi, "").trim() || "Modern Innovation";
+        return `# ${topic}\n\n## Slide 1: Executive Overview\n- Clear vision and primary objectives for ${topic}\n- Why this matters in today's fast-changing landscape\n- Key opportunities and measurable goals\n\n## Slide 2: Current Challenges\n- Fragmented workflows and manual overhead\n- Rising expectations for speed, quality, and personalization\n- Resource constraints and scalability bottlenecks\n\n## Slide 3: Strategic Solution\n- Streamlined automation and smart decision frameworks\n- Integrated tools that unify data, design, and delivery\n- Continuous improvement backed by real-time insights\n\n## Slide 4: Implementation Roadmap\n- **Phase 1 (Weeks 1–2):** Discovery, goals, and baseline metrics\n- **Phase 2 (Weeks 3–6):** Pilot rollout and team training\n- **Phase 3 (Month 2+):** Full deployment and optimization\n\n## Slide 5: Expected Impact & Next Steps\n- Faster turnaround times and higher output quality\n- Measurable ROI across teams and projects\n- Action item: Approve pilot scope and kick off Phase 1\n\nClick the **PPT** button below to download this deck as a real \`.pptx\` file!${footer}`;
+      }
+
+      // 5. Excel / Spreadsheet / Budget Table Builder
+      if (lower.includes("excel") || lower.includes("spreadsheet") || lower.includes("budget") || lower.includes("table") || lower.includes("schedule")) {
+        return `### Structured Data Sheet\n\n| Category | Planned ($) | Actual ($) | Difference ($) | Notes |\n| --- | --- | --- | --- | --- |\n| Housing & Rent | 1200 | 1200 | 0 | Fixed monthly cost |\n| Groceries & Food | 450 | 420 | +30 | Under budget |\n| Utilities & Internet | 180 | 175 | +5 | Electricity + Fiber |\n| Transportation | 160 | 145 | +15 | Fuel & transit |\n| Health & Fitness | 100 | 100 | 0 | Gym + insurance |\n| Entertainment | 150 | 130 | +20 | Streaming & dining |\n| Savings & Investments | 500 | 550 | +50 | Extra transferred |\n| Miscellaneous | 120 | 95 | +25 | Buffer fund |\n\nClick the **Excel** button below to download this table as a real \`.xlsx\` spreadsheet!${footer}`;
+      }
+
+      // 6. Code Studio Mode or Code Requests
+      if (mode === "code" || lower.includes("code") || lower.includes("html") || lower.includes("timer") || lower.includes("website") || lower.includes("app")) {
+        return `### Interactive Web Component (Ready for Live Preview)\n\nClick **Live Preview** on the code block below to run it immediately!\n\n\`\`\`html\n<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>Focus Timer</title>\n  <style>\n    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; margin: 0; }\n    .card { background: #1e293b; padding: 2rem; border-radius: 1.25rem; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); width: 300px; }\n    .time { font-size: 3.5rem; font-weight: 800; letter-spacing: 2px; margin: 1rem 0; color: #818cf8; }\n    .btns { display: flex; gap: 0.75rem; justify-content: center; }\n    button { border: none; padding: 0.65rem 1.25rem; border-radius: 0.75rem; font-weight: 600; cursor: pointer; }\n    .start { background: #6366f1; color: white; }\n    .reset { background: #334155; color: #e2e8f0; }\n  </style>\n</head>\n<body>\n  <div class="card">\n    <h2 style="margin:0;">Your Buddy Focus Timer</h2>\n    <div class="time" id="display">25:00</div>\n    <div class="btns">\n      <button class="start" onclick="toggleTimer()" id="toggleBtn">Start</button>\n      <button class="reset" onclick="resetTimer()">Reset</button>\n    </div>\n  </div>\n  <script>\n    let seconds = 1500, timer = null;\n    function render() {\n      const m = String(Math.floor(seconds / 60)).padStart(2, '0');\n      const s = String(seconds % 60).padStart(2, '0');\n      document.getElementById('display').textContent = m + ':' + s;\n    }\n    function toggleTimer() {\n      if (timer) { clearInterval(timer); timer = null; document.getElementById('toggleBtn').textContent = 'Start'; return; }\n      document.getElementById('toggleBtn').textContent = 'Pause';\n      timer = setInterval(() => { if (seconds > 0) { seconds--; render(); } else { clearInterval(timer); timer = null; } }, 1000);\n    }\n    function resetTimer() { clearInterval(timer); timer = null; seconds = 1500; document.getElementById('toggleBtn').textContent = 'Start'; render(); }\n  <\/script>\n</body>\n</html>\n\`\`\`${footer}`;
+      }
+
+      // 7. Document / PDF / Word Report Builder
+      if (mode === "docs" || lower.includes("pdf") || lower.includes("report") || lower.includes("word") || lower.includes("document")) {
+        const cleanTopic = text.replace(/create|write|generate|a|an|professional|executive|pdf|word|document|report|on|about/gi, "").trim() || "Strategic Report";
+        return `# Executive Report: ${cleanTopic}\n\n## 1. Executive Summary\nThis document provides a structured overview of **${cleanTopic}**, highlighting core drivers, actionable recommendations, and measurable outcomes for stakeholders.\n\n## 2. Key Findings\n- **Efficiency Gains:** Modernized processes reduce manual effort by 30–45%.\n- **Scalability:** Standardized workflows allow teams to expand output without sacrificing quality.\n- **Sustainability:** Long-term planning ensures resilient growth and lower operational risk.\n\n## 3. Recommended Action Plan\n1. Define clear KPIs and establish baseline performance metrics.\n2. Prioritize high-impact initiatives with quick wins in the first 30 days.\n3. Review progress monthly and iterate based on real-world feedback.\n\n## 4. Conclusion\nBy focusing on structured execution and continuous measurement, **${cleanTopic}** can deliver strong, lasting value.\n\nUse the **PDF** or **Word** buttons below to export this report immediately!${footer}`;
+      }
+
+      // 8. Writer Pro / Email / General Structured Response
+      if (mode === "writer" || lower.includes("email") || lower.includes("letter") || lower.includes("blog")) {
+        return `### Draft Prepared by Your Buddy\n\n**Subject:** Regarding: ${text.slice(0, 60)}\n\nHello,\n\nI hope this message finds you well. I am reaching out regarding **${text}**.\n\nHere are the key points to consider:\n- Clear next steps and timeline alignment\n- Key priorities and expected outcomes\n- Open questions we can review together\n\nPlease let me know a convenient time to connect or if you need any additional details.\n\nBest regards,\n**Your Buddy**${footer}`;
+      }
+
+      // Default helpful response
+      return `### Your Buddy Response\n\nI received your request: **"${text}"**\n\nHere is a structured starting point you can immediately copy or export to **PDF, Word, PPT, or Excel**:\n\n- **Topic:** ${text}\n- **Key Focus:** Break the goal into clear, actionable steps and prioritize the highest-impact items first.\n- **Quick Tools:** Try asking me for a *calculation*, *PDF report*, *PPT deck*, *Excel table*, or *HTML app*!${footer}`;
+    }
+
+    function generateLocalFallbackImage(promptText) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 768;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      const lower = (promptText || "").toLowerCase();
+      let c1 = "#312e81", c2 = "#06b6d4", accent = "#f472b6";
+      if (lower.includes("sunset") || lower.includes("fire") || lower.includes("warm")) {
+        c1 = "#7c2d12"; c2 = "#f59e0b"; accent = "#fde047";
+      } else if (lower.includes("forest") || lower.includes("nature") || lower.includes("green")) {
+        c1 = "#064e3b"; c2 = "#10b981"; accent = "#a7f3d0";
+      } else if (lower.includes("space") || lower.includes("galaxy") || lower.includes("night")) {
+        c1 = "#020617"; c2 = "#4c1d95"; accent = "#38bdf8";
+      }
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Soft glowing orbs
+      for (let i = 0; i < 6; i++) {
+        const x = 100 + ((i * 137) % 580);
+        const y = 80 + ((i * 97) % 340);
+        const r = 60 + (i % 3) * 45;
+        const orb = ctx.createRadialGradient(x, y, 5, x, y, r);
+        orb.addColorStop(0, i % 2 === 0 ? accent + "88" : "#ffffff55");
+        orb.addColorStop(1, "transparent");
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Geometric horizon / abstract art waves
+      ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(0, 360);
+      ctx.bezierCurveTo(220, 290, 520, 420, 768, 330);
+      ctx.lineTo(768, 512);
+      ctx.lineTo(0, 512);
+      ctx.closePath();
+      ctx.fill();
+
+      // Prompt caption badge
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.fillRect(36, 412, 696, 68);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 20px Inter, sans-serif";
+      const label = (promptText || "Your Buddy Artwork").slice(0, 56);
+      ctx.fillText(label, 56, 444);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px Inter, sans-serif";
+      ctx.fillText("Created with Your Buddy Local Studio • Add a Gemini API key in Settings for AI photorealistic generation", 56, 466);
+
+      return {
+        imageUrl: canvas.toDataURL("image/png"),
+        caption: `Here is a generated graphic for *"${promptText}"* (created with **Your Buddy Local Studio** because cloud image API access is restricted in this preview). Add a free Gemini API key in **Settings** for full cloud AI images!`
+      };
+    }
+
+    /* ============================================================
+       8. VOICE COMMANDS & TEXT-TO-SPEECH
+       ============================================================ */
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        state.isListening = true;
+        document.getElementById("voiceBtn").classList.add("voice-listening");
+        showToast("Listening... Speak your prompt or voice command.", "info");
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const input = document.getElementById("promptInput");
+        input.value = transcript;
+        autoResizeTextarea(input);
+
+        if (event.results[event.results.length - 1].isFinal) {
+          handleVoiceCommand(transcript.trim());
+        }
+      };
+
+      recognition.onerror = () => {
+        stopListeningUI();
+      };
+
+      recognition.onend = () => {
+        stopListeningUI();
+      };
+
+      state.recognition = recognition;
+    }
+
+    function stopListeningUI() {
+      state.isListening = false;
+      document.getElementById("voiceBtn").classList.remove("voice-listening");
+    }
+
+    function toggleVoiceInput() {
+      if (!state.recognition) {
+        showToast("Voice recognition is not supported in this browser.", "warning");
+        return;
+      }
+      if (state.isListening) {
+        state.recognition.stop();
+      } else {
+        try {
+          state.recognition.start();
+        } catch (e) {
+          stopListeningUI();
+        }
+      }
+    }
+
+    function handleVoiceCommand(text) {
+      const lower = text.toLowerCase();
+      const input = document.getElementById("promptInput");
+
+      if (lower === "new chat" || lower === "start new chat") {
+        input.value = "";
+        createNewChat();
+        showToast("Voice Command: Started new chat", "success");
+        return;
+      }
+      if (lower.includes("open calculator")) {
+        input.value = "";
+        toggleCalculator(true);
+        showToast("Voice Command: Opened Calculator", "success");
+        return;
+      }
+      if (lower.includes("close calculator")) {
+        input.value = "";
+        toggleCalculator(false);
+        return;
+      }
+      if (lower.includes("switch to dark mode") || lower.includes("dark mode")) {
+        input.value = "";
+        setTheme("dark");
+        return;
+      }
+      if (lower.includes("switch to light mode") || lower.includes("light mode")) {
+        input.value = "";
+        setTheme("light");
+        return;
+      }
+      if (lower.includes("midnight")) {
+        input.value = "";
+        setTheme("midnight");
+        return;
+      }
+      if (lower.includes("ocean")) {
+        input.value = "";
+        setTheme("ocean");
+        return;
+      }
+      // Otherwise automatically send the transcribed prompt
+      if (text.length > 1) {
+        handleSend();
+      }
+    }
+
+    function speakMessage(idx) {
+      const chat = getActiveChat();
+      if (!chat || !chat.messages[idx]) return;
+      speakText(chat.messages[idx].text || "");
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Text-to-Speech not supported in this browser.", "warning");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const cleanText = text.replace(/[#*`>_~]/g, "").replace(/\[(.*?)\]\(.*?\)/g, "$1");
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.rate = 1.02;
+      window.speechSynthesis.speak(utter);
+      showToast("Reading response aloud...", "info");
+    }
+
+    /* ============================================================
+       9. CLIPBOARD & DOWNLOAD HELPERS
+       ============================================================ */
+    function copyToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+
+    function copyMessageText(idx) {
+      const chat = getActiveChat();
+      if (!chat || !chat.messages[idx]) return;
+      copyToClipboard(chat.messages[idx].text || "");
+      showToast("Copied response to clipboard!", "success");
+    }
+
+    function downloadImage(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Image downloaded!", "success");
+    }
+
+    /* ============================================================
+       10. REAL DOCUMENT EXPORT ENGINE (PDF, WORD, PPTX, EXCEL)
+       ============================================================ */
+    function exportLastResponse(format) {
+      document.getElementById("exportMenu").classList.add("hidden");
+      const chat = getActiveChat();
+      if (!chat) return showToast("No active conversation to export.", "warning");
+      const lastAiIdx = [...chat.messages].reverse().findIndex(m => m.role === "model" && m.text);
+      if (lastAiIdx === -1) return showToast("No AI text response to export yet.", "warning");
+      const actualIdx = chat.messages.length - 1 - lastAiIdx;
+      exportMessage(actualIdx, format);
+    }
+
+    function exportMessage(idx, format) {
+      const chat = getActiveChat();
+      if (!chat || !chat.messages[idx]) return;
+      const content = chat.messages[idx].text || "";
+      const title = (chat.title || "Your-Buddy-Document").replace(/[^a-zA-Z0-9-_ ]/g, "").trim() || "Document";
+
+      try {
+        if (format === "pdf") exportToPDF(title, content);
+        else if (format === "doc") exportToWord(title, content);
+        else if (format === "pptx") exportToPPTX(title, content);
+        else if (format === "xlsx") exportToExcel(title, content);
+      } catch (err) {
+        console.error(err);
+        showToast(`Export failed: ${err.message}`, "error");
+      }
+    }
+
+    // 1. Export to PDF (jsPDF)
+    function exportToPDF(title, markdown) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const margin = 48;
+      const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+      const pageHeight = doc.internal.pageSize.getHeight();
+      let y = 55;
+
+      // Header
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.setTextColor(79, 70, 229);
+      doc.text(title, margin, y);
+      y += 18;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(120, 120, 120);
+      doc.text(`Generated by Your Buddy AI • ${new Date().toLocaleDateString()}`, margin, y);
+      y += 22;
+
+      doc.setDrawColor(220, 220, 230);
+      doc.line(margin, y - 10, margin + maxWidth, y - 10);
+
+      // Body
+      doc.setFontSize(11);
+      doc.setTextColor(30, 41, 59);
+      const cleanLines = markdown.replace(/\*\*/g, "").replace(/`/g, "").split("\n");
+
+      cleanLines.forEach(line => {
+        const isHeading = /^#{1,3}\s/.test(line);
+        const textLine = line.replace(/^#{1,3}\s/, "");
+        if (isHeading) {
+          y += 6;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(13);
+        } else {
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(11);
+        }
+        const wrapped = doc.splitTextToSize(textLine || " ", maxWidth);
+        wrapped.forEach(wLine => {
+          if (y > pageHeight - 50) {
+            doc.addPage();
+            y = 50;
+          }
+          doc.text(wLine, margin, y);
+          y += isHeading ? 18 : 15;
+        });
+      });
+
+      doc.save(`${title}.pdf`);
+      showToast("PDF downloaded successfully!", "success");
+    }
+
+    // 2. Export to Word (.doc)
+    function exportToWord(title, markdown) {
+      const htmlBody = marked.parse(markdown);
+      const docHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>${escapeHtml(title)}</title>
+        <style>
+          body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #1e293b; }
+          h1 { color: #4f46e5; }
+          h2 { color: #334155; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+          table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+          th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+          th { background-color: #f1f5f9; }
+        </style></head>
+        <body>
+          <h1>${escapeHtml(title)}</h1>
+          <p style="color:#64748b;font-size:10pt;">Generated by Your Buddy AI • ${new Date().toLocaleDateString()}</p>
+          <hr/>
+          ${htmlBody}
+        </body></html>
+      `;
+      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Word document (.doc) downloaded!", "success");
+    }
+
+    // 3. Export to PowerPoint (.pptx) using PptxGenJS
+    function exportToPPTX(title, markdown) {
+      const pptx = new PptxGenJS();
+      pptx.layout = "LAYOUT_16x9";
+
+      // Title Slide
+      const titleSlide = pptx.addSlide();
+      titleSlide.background = { color: "0F172A" };
+      titleSlide.addText(title, {
+        x: 0.7, y: 1.8, w: 8.6, h: 1.5,
+        fontSize: 34, bold: true, color: "FFFFFF", fontFace: "Arial"
+      });
+      titleSlide.addText(`Created with Your Buddy AI • ${new Date().toLocaleDateString()}`, {
+        x: 0.7, y: 3.4, w: 8.6, h: 0.5,
+        fontSize: 14, color: "94A3B8", fontFace: "Arial"
+      });
+
+      // Split markdown by headings (## or #) into slides
+      const sections = markdown.split(/\n(?=#{1,3}\s)/).filter(s => s.trim().length > 0);
+      if (sections.length === 0) sections.push(markdown);
+
+      sections.forEach((sec, i) => {
+        const lines = sec.trim().split("\n").filter(l => l.trim());
+        let slideTitle = `Slide ${i + 1}`;
+        let bodyLines = lines;
+
+        if (/^#{1,3}\s/.test(lines[0])) {
+          slideTitle = lines[0].replace(/^#{1,3}\s/, "").replace(/\*\*/g, "");
+          bodyLines = lines.slice(1);
+        }
+
+        const slide = pptx.addSlide();
+        slide.background = { color: "F8FAFC" };
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: "100%", h: 0.9, fill: { color: "4F46E5" } });
+        slide.addText(slideTitle, {
+          x: 0.5, y: 0.18, w: 9.0, h: 0.55,
+          fontSize: 22, bold: true, color: "FFFFFF", fontFace: "Arial"
+        });
+
+        const formattedBody = bodyLines
+          .map(l => l.replace(/^[-*•]\s*/, "• ").replace(/\*\*/g, "").trim())
+          .slice(0, 10)
+          .join("\n");
+
+        slide.addText(formattedBody || "Content overview", {
+          x: 0.6, y: 1.2, w: 8.8, h: 4.0,
+          fontSize: 15, color: "1E293B", fontFace: "Arial", valign: "top", lineSpacing: 24
+        });
+      });
+
+      pptx.writeFile({ fileName: `${title}.pptx` });
+      showToast("PowerPoint (.pptx) downloaded!", "success");
+    }
+
+    // 4. Export to Excel (.xlsx) using SheetJS
+    function exportToExcel(title, markdown) {
+      const lines = markdown.split("\n").map(l => l.trim());
+      // Try extracting Markdown table rows
+      const tableLines = lines.filter(l => l.startsWith("|") && l.endsWith("|"));
+      let rows = [];
+
+      if (tableLines.length >= 2) {
+        tableLines.forEach(line => {
+          // Skip separator line like |---|---|
+          if (/^\|[\s:-]+\|$/.test(line.replace(/\|/g, "|").replace(/[^|:\-\s]/g, ""))) {
+            if (line.includes("---")) return;
+          }
+          const cells = line.slice(1, -1).split("|").map(c => c.trim().replace(/\*\*/g, ""));
+          rows.push(cells);
+        });
+      } else {
+        // Fallback: structured rows from lines
+        rows.push(["Section / Item", "Details"]);
+        lines.filter(l => l.length > 0).forEach(line => {
+          const clean = line.replace(/^#{1,3}\s*/, "").replace(/^[-*]\s*/, "").replace(/\*\*/g, "");
+          if (clean.includes(":")) {
+            const [k, ...v] = clean.split(":");
+            rows.push([k.trim(), v.join(":").trim()]);
+          } else {
+            rows.push(["Note", clean]);
+          }
+        });
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "YourBuddy_Data");
+      XLSX.writeFile(wb, `${title}.xlsx`);
+      showToast("Excel spreadsheet (.xlsx) downloaded!", "success");
+    }
+
+    /* ============================================================
+       11. INTERACTIVE SCIENTIFIC CALCULATOR
+       ============================================================ */
+    let calcExpr = "";
+
+    function toggleCalculator(forceState = null) {
+      const panel = document.getElementById("calculatorPanel");
+      if (forceState === true) panel.classList.remove("hidden");
+      else if (forceState === false) panel.classList.add("hidden");
+      else panel.classList.toggle("hidden");
+    }
+
+    function calcAppend(val) {
+      if (calcExpr === "Error") calcExpr = "";
+      calcExpr += val;
+      document.getElementById("calcDisplay").textContent = calcExpr || "0";
+    }
+
+    function calcClear() {
+      calcExpr = "";
+      document.getElementById("calcHistory").textContent = "";
+      document.getElementById("calcDisplay").textContent = "0";
+    }
+
+    function calcBackspace() {
+      calcExpr = calcExpr.slice(0, -1);
+      document.getElementById("calcDisplay").textContent = calcExpr || "0";
+    }
+
+    function calcEvaluate() {
+      if (!calcExpr) return;
+      try {
+        const sanitized = calcExpr
+          .replace(/PI/g, "Math.PI")
+          .replace(/sqrt\(/g, "Math.sqrt(")
+          .replace(/sin\(/g, "Math.sin(")
+          .replace(/cos\(/g, "Math.cos(")
+          .replace(/tan\(/g, "Math.tan(")
+          .replace(/log\(/g, "Math.log10(")
+          .replace(/ln\(/g, "Math.log(")
+          .replace(/\^/g, "**");
+
+        const result = Function(`"use strict"; return (${sanitized})`)();
+        const formatted = Number.isFinite(result) ? parseFloat(result.toFixed(10)).toString() : "Error";
+        document.getElementById("calcHistory").textContent = `${calcExpr} =`;
+        calcExpr = formatted;
+        document.getElementById("calcDisplay").textContent = formatted;
+      } catch {
+        document.getElementById("calcDisplay").textContent = "Error";
+        calcExpr = "Error";
+      }
+    }
+
+    function askAIForCalc() {
+      const expr = document.getElementById("calcHistory").textContent || document.getElementById("calcDisplay").textContent;
+      if (!expr || expr === "0") {
+        showToast("Enter a calculation first!", "info");
+        return;
+      }
+      selectMode("math");
+      const input = document.getElementById("promptInput");
+      input.value = `Please explain step-by-step how to calculate: ${expr}`;
+      toggleCalculator(false);
+      handleSend();
+    }
+  </script>
+</body>
+</html>
